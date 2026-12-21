@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick3D
+import QtQuick3D.Helpers
 
 Window {
     width: 800
@@ -8,15 +9,19 @@ Window {
     title: "scene3d sandbox"
 
     View3D {
+        id: view
         anchors.fill: parent
 
-        environment: SceneEnvironment {
-            backgroundMode: SceneEnvironment.Color
-            clearColor: "#3a3a3a"
+        environment {
+            backgroundMode: SceneEnvironment.Transparent
+            lightProbe: Texture {
+                textureData: ProceduralSkyTextureData {}
+            }
         }
 
-        PerspectiveCamera {
-            z: 300
+        OrbitCamera {
+            id: camera
+            viewHeight: view.height
         }
 
         DirectionalLight {
@@ -24,6 +29,7 @@ Window {
         }
 
         Model {
+            id: model
             source: "#Cube"
             eulerRotation: Qt.vector3d(30, 45, 0)
             materials: PrincipledMaterial {

@@ -5,11 +5,13 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 6.11 REQUIRED COMPONENTS Gui Quick Quick3D)
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.11)
 
-qt_add_executable(scene3d main.cpp)
+qt_add_executable(scene3d src/main.cpp)
 qt_add_qml_module(scene3d
     URI Sandbox
-    QML_FILES Main.qml
+    QML_FILES qml/Main.qml qml/OrbitCamera.qml
+    SOURCES src/OrbitState.h src/OrbitState.cpp
 )
+target_include_directories(scene3d PRIVATE src)
 target_link_libraries(scene3d PRIVATE Qt6::Gui Qt6::Quick Qt6::Quick3D)
