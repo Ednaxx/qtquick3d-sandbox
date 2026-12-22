@@ -37,4 +37,9 @@ Window {
             }
         }
     }
+
+    CameraInput {
+        anchors.fill: view
+        camera: camera
+    }
 }
