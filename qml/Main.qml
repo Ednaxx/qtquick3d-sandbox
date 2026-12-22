@@ -11,6 +11,7 @@ Window {
     View3D {
         id: view
         anchors.fill: parent
+        camera: camera
 
         environment {
             backgroundMode: SceneEnvironment.Transparent
@@ -31,9 +32,20 @@ Window {
         Model {
             id: model
             source: "#Cube"
+            pickable: true
             eulerRotation: Qt.vector3d(30, 45, 0)
             materials: PrincipledMaterial {
                 baseColor: "#c8c8c8"
+            }
+        }
+
+        Model {
+            source: "#Cube"
+            pickable: true
+            position: Qt.vector3d(180, 0, -100)
+            eulerRotation: Qt.vector3d(0, 20, 0)
+            materials: PrincipledMaterial {
+                baseColor: "#8fa8c8"
             }
         }
     }
@@ -41,5 +53,10 @@ Window {
     CameraInput {
         anchors.fill: view
         camera: camera
+    }
+
+    ObjectInput {
+        anchors.fill: view
+        view: view
     }
 }
