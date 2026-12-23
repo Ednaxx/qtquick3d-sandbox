@@ -21,7 +21,7 @@ PerspectiveCamera {
         orbitState.pan(dx, dy)
     }
 
-    // Multiplies the distance: below 1 moves closer, above 1 moves away.
+    // Multiplies the distance. Below 1 moves closer, above 1 moves away.
     function zoom(factor: real) {
         orbitState.zoom(factor)
     }
