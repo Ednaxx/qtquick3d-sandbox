@@ -10,7 +10,7 @@ qt_standard_project_setup(REQUIRES 6.11)
 qt_add_executable(scene3d src/main.cpp)
 qt_add_qml_module(scene3d
     URI Sandbox
-    QML_FILES qml/Main.qml qml/OrbitCamera.qml qml/CameraInput.qml qml/ObjectInput.qml
+    QML_FILES qml/Main.qml qml/OrbitCamera.qml qml/CameraInput.qml qml/ObjectInput.qml qml/Gizmo.qml
     SOURCES src/OrbitState.h src/OrbitState.cpp
 )
 target_include_directories(scene3d PRIVATE src)

@@ -8,6 +8,7 @@ MouseArea {
 
     required property View3D view
 
+    property Model selected: null // The last model pressed on. Stays set after release.
     property Model grabbed: null
     property vector3d grabOffset   // grabbed point minus the model's position
     property vector3d grabScreen   // grabbed point in view coordinates. z is its distance from the camera
@@ -21,6 +22,7 @@ MouseArea {
             mouse.accepted = false
             return
         }
+        selected = hit.objectHit
         grabbed = hit.objectHit
         grabOffset = hit.scenePosition.minus(grabbed.position)
         grabScreen = view.mapFrom3DScene(hit.scenePosition)

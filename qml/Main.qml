@@ -56,7 +56,14 @@ Window {
     }
 
     ObjectInput {
+        id: objectInput
         anchors.fill: view
         view: view
+    }
+
+    Gizmo {
+        anchors.fill: view
+        view: view
+        target: objectInput.selected
     }
 }
