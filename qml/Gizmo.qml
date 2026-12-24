@@ -38,6 +38,12 @@ Item {
         const origin = target.scenePosition
         const length = view.mapFrom3DScene(origin).z * size
         const scene = [origin].concat(axes.map(axis => origin.plus(axis.times(length))))
+
+        // Points behind the camera project mirrored onto the screen, so hide the gizmo instead.
+        const camera = view.camera
+        if (scene.some(point => point.minus(camera.scenePosition).dotProduct(camera.forward) <= 0)) {
+            return []
+        }
         return scene.map(point => view.mapFrom3DScene(point))
     }
 
