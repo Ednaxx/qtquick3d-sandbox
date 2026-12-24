@@ -39,6 +39,8 @@ MouseArea {
     // TapHandler only watches the press, so the camera can still take it for a drag.
     TapHandler {
         acceptedModifiers: Qt.NoModifier
+        // Otherwise a click held longer than 0.8 s counts as a long press and never taps.
+        longPressThreshold: 0
         onTapped: eventPoint => root.selected = root.view.pick(eventPoint.position.x, eventPoint.position.y).objectHit
     }
 }
