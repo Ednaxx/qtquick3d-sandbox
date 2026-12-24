@@ -139,7 +139,9 @@ Item {
             // Arrow head: a triangle at the tip, pointing along the arrow on screen.
             readonly property real length: Math.hypot(to.x - from.x, to.y - from.y)
             readonly property point along: length > 0 ? Qt.point((to.x - from.x) / length, (to.y - from.y) / length) : Qt.point(0, 0)
-            readonly property point back: Qt.point(to.x - along.x * 9, to.y - along.y * 9)
+            // Shorter heads on short arrows, so the head never reaches past the centre.
+            readonly property real head: Math.min(9, length)
+            readonly property point back: Qt.point(to.x - along.x * head, to.y - along.y * head)
             readonly property color color: index === root.highlighted ? Qt.lighter(root.colors[index], 1.3) : root.colors[index]
 
             anchors.fill: parent
@@ -160,8 +162,8 @@ Item {
                 PathPolyline {
                     path: [
                         arrow.to,
-                        Qt.point(arrow.back.x - arrow.along.y * 4.5, arrow.back.y + arrow.along.x * 4.5),
-                        Qt.point(arrow.back.x + arrow.along.y * 4.5, arrow.back.y - arrow.along.x * 4.5),
+                        Qt.point(arrow.back.x - arrow.along.y * arrow.head / 2, arrow.back.y + arrow.along.x * arrow.head / 2),
+                        Qt.point(arrow.back.x + arrow.along.y * arrow.head / 2, arrow.back.y - arrow.along.x * arrow.head / 2),
                         arrow.to
                     ]
                 }
