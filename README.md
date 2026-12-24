@@ -6,7 +6,7 @@ Throwaway Qt Quick 3D sandbox.
 
 | Command | What it does |
 |---|---|
-| `make config` | Configure CMake in `build/` against Craft's Qt |
+| `make config` | Configure CMake in `build/` against Qt 6.11 with Qt Quick 3D |
 | `make build` | Build (configures first if needed) |
 | `make run` | Build and run; shows two test cubes |
 | `make run RHI=metal` | Use another Qt Quick backend (default `opengl`, as Krita forces) |
