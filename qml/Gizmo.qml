@@ -118,7 +118,10 @@ Item {
         }
 
         onExited: root.hovered = -1
-        onReleased: root.dragAxis = -1
+        onReleased: mouse => {
+            root.dragAxis = -1
+            root.hovered = root.axisAt(mouse.x, mouse.y)
+        }
         onCanceled: root.dragAxis = -1
     }
 
