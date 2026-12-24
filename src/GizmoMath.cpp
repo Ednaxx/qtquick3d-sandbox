@@ -20,6 +20,11 @@ qreal GizmoMath::closestOnAxis(const QVector3D &rayOrigin, const QVector3D &rayD
     if (denominator <= 1e-9 * a * c) {
         return std::numeric_limits<qreal>::quiet_NaN();
     }
+    // Position along the ray. Behind its origin means behind the camera.
+    const qreal t = (a * e - b * d) / denominator;
+    if (t <= 0) {
+        return std::numeric_limits<qreal>::quiet_NaN();
+    }
     return (b * e - c * d) / denominator;
 }
 

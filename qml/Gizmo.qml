@@ -55,7 +55,8 @@ Item {
         return best
     }
 
-    // Cursor position along the axis through dragStart, in scene units. NaN if the axis points at the camera.
+    // Cursor position along the axis through dragStart, in scene units. NaN if the axis points at the camera,
+    // or if that position is behind the camera or more than 20 times farther away than dragStart.
     // The cursor is first moved onto the axis on screen, so dragging sideways does not move the target.
     function axisParameter(axis: int, x: real, y: real): real {
         // The axis on screen, through the start position and the arrow tip.
@@ -69,7 +70,12 @@ Item {
         // Ray from the camera through that screen point; mapTo3DScene's z is the distance from the camera.
         const near = view.mapTo3DScene(Qt.vector3d(onAxis.x, onAxis.y, 0))
         const far = view.mapTo3DScene(Qt.vector3d(onAxis.x, onAxis.y, s0.z))
-        return GizmoMath.closestOnAxis(near, far.minus(near), dragStart, axes[axis])
+        const s = GizmoMath.closestOnAxis(near, far.minus(near), dragStart, axes[axis])
+        // Near the axis's vanishing point the crossing runs off towards infinity.
+        if (view.mapFrom3DScene(dragStart.plus(axes[axis].times(s))).z > 20 * s0.z) {
+            return NaN
+        }
+        return s
     }
 
     MouseArea {

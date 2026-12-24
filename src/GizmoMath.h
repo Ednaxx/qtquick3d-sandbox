@@ -16,7 +16,7 @@ public:
     using QObject::QObject;
 
     // The point on the axis line (axisOrigin + s * axisDirection) closest to the ray, returned as s.
-    // NaN when the ray and the axis are parallel.
+    // NaN when the ray and the axis are parallel, or when they come closest behind the ray's origin.
     Q_INVOKABLE qreal closestOnAxis(const QVector3D &rayOrigin, const QVector3D &rayDirection,
                                     const QVector3D &axisOrigin, const QVector3D &axisDirection) const;
 
