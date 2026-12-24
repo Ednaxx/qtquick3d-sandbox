@@ -8,7 +8,7 @@ MouseArea {
 
     required property View3D view
 
-    property Model selected: null // The last model pressed on. Stays set after release.
+    property Model selected: null // The last model pressed on. Stays set after release; a click on empty space clears it.
     property Model grabbed: null
     property vector3d grabOffset   // grabbed point minus the model's position
     property vector3d grabScreen   // grabbed point in view coordinates. z is its distance from the camera
@@ -34,4 +34,11 @@ MouseArea {
 
     onReleased: grabbed = null
     onCanceled: grabbed = null
+
+    // A plain click without a drag selects what is under the cursor, or nothing on empty space.
+    // TapHandler only watches the press, so the camera can still take it for a drag.
+    TapHandler {
+        acceptedModifiers: Qt.NoModifier
+        onTapped: eventPoint => root.selected = root.view.pick(eventPoint.position.x, eventPoint.position.y).objectHit
+    }
 }
