@@ -8,9 +8,18 @@ Throwaway Qt Quick 3D sandbox.
 |---|---|
 | `make config` | Configure CMake in `build/` against Craft's Qt |
 | `make build` | Build (configures first if needed) |
-| `make run` | Build and run; shows a placeholder cube |
-| `make run MODEL=path/to/file.glb` | Load a glTF (`.gltf`, `.glb`) or `.obj` file |
+| `make run` | Build and run; shows two test cubes |
 | `make run RHI=metal` | Use another Qt Quick backend (default `opengl`, as Krita forces) |
 | `make clean` | Delete `build/` |
 
-Orbit: drag. Pan: Ctrl+drag. Zoom: wheel.
+## Controls
+
+| Input | Action |
+|---|---|
+| Left-drag on empty space, or Alt+left-drag anywhere | Orbit the camera |
+| Right-drag, or Shift+left-drag | Pan the camera |
+| Ctrl+left-drag (Cmd or Ctrl on macOS), mouse wheel, trackpad pinch | Zoom the camera |
+| Two-finger trackpad drag | Orbit the camera |
+| Left-drag on a cube | Move it, keeping its distance from the camera |
+| Click a cube, or empty space | Select it and show the gizmo, or deselect |
+| Left-drag a gizmo arrow | Move the selected cube along that axis |

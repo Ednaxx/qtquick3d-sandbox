@@ -1,6 +1,5 @@
 BUILD_DIR ?= build
 RHI ?= opengl
-MODEL ?=
 
 .PHONY: config build run clean
 
@@ -13,7 +12,7 @@ build: $(BUILD_DIR)/CMakeCache.txt
 	cmake --build $(BUILD_DIR)
 
 run: build
-	QSG_RHI_BACKEND=$(RHI) ./$(BUILD_DIR)/scene3d $(MODEL)
+	QSG_RHI_BACKEND=$(RHI) ./$(BUILD_DIR)/scene3d
 
 clean:
 	rm -rf $(BUILD_DIR)
