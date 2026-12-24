@@ -11,7 +11,7 @@ qt_add_executable(scene3d src/main.cpp)
 qt_add_qml_module(scene3d
     URI Sandbox
     QML_FILES qml/Main.qml qml/OrbitCamera.qml qml/CameraInput.qml qml/ObjectInput.qml qml/Gizmo.qml
-    SOURCES src/OrbitState.h src/OrbitState.cpp
+    SOURCES src/OrbitState.h src/OrbitState.cpp src/GizmoMath.h src/GizmoMath.cpp
 )
 target_include_directories(scene3d PRIVATE src)
 target_link_libraries(scene3d PRIVATE Qt6::Gui Qt6::Quick Qt6::Quick3D)

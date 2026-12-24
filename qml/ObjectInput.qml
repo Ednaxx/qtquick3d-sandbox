@@ -13,7 +13,6 @@ MouseArea {
     property vector3d grabOffset   // grabbed point minus the model's position
     property vector3d grabScreen   // grabbed point in view coordinates. z is its distance from the camera
 
-    // Otherwise CameraInput's DragHandlers take the drag once it passes the drag threshold.
     preventStealing: true
 
     onPressed: mouse => {

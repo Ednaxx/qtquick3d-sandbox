@@ -1,0 +1,45 @@
+#include "GizmoMath.h"
+
+#include <QtMath>
+
+#include <algorithm>
+#include <limits>
+
+qreal GizmoMath::closestOnAxis(const QVector3D &rayOrigin, const QVector3D &rayDirection,
+                               const QVector3D &axisOrigin, const QVector3D &axisDirection) const
+{
+    // Minimises |axisOrigin + s * axis - (rayOrigin + t * ray)| over s and t.
+    const qreal a = QVector3D::dotProduct(axisDirection, axisDirection);
+    const qreal b = QVector3D::dotProduct(axisDirection, rayDirection);
+    const qreal c = QVector3D::dotProduct(rayDirection, rayDirection);
+    const QVector3D w = axisOrigin - rayOrigin;
+    const qreal d = QVector3D::dotProduct(axisDirection, w);
+    const qreal e = QVector3D::dotProduct(rayDirection, w);
+
+    const qreal denominator = a * c - b * b;
+    if (denominator <= 1e-9 * a * c) {
+        return std::numeric_limits<qreal>::quiet_NaN();
+    }
+    return (b * e - c * d) / denominator;
+}
+
+qreal GizmoMath::distanceToSegment(const QPointF &point, const QPointF &from, const QPointF &to) const
+{
+    const QPointF line = to - from;
+    const qreal lengthSquared = QPointF::dotProduct(line, line);
+    // Where the closest point lies along the segment: 0 at from, 1 at to.
+    const qreal k = lengthSquared > 0 ? std::clamp(QPointF::dotProduct(point - from, line) / lengthSquared, 0.0, 1.0) : 0.0;
+    const QPointF gap = point - (from + line * k);
+    return qSqrt(QPointF::dotProduct(gap, gap));
+}
+
+QPointF GizmoMath::projectOntoLine(const QPointF &point, const QPointF &from, const QPointF &to) const
+{
+    const QPointF line = to - from;
+    const qreal lengthSquared = QPointF::dotProduct(line, line);
+    if (lengthSquared < 1) {
+        const qreal nan = std::numeric_limits<qreal>::quiet_NaN();
+        return {nan, nan};
+    }
+    return from + line * (QPointF::dotProduct(point - from, line) / lengthSquared);
+}
