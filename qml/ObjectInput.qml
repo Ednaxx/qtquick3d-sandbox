@@ -10,7 +10,7 @@ MouseArea {
 
     property Model selected: null // The last model pressed on. Stays set after release; a click on empty space clears it.
     property Model grabbed: null
-    property vector3d grabOffset   // grabbed point minus the model's position
+    property vector3d grabOffset   // grabbed point minus the model's scene position
     property vector3d grabScreen   // grabbed point in view coordinates. z is its distance from the camera
 
     preventStealing: true
@@ -23,13 +23,12 @@ MouseArea {
         }
         selected = hit.objectHit
         grabbed = hit.objectHit
-        grabOffset = hit.scenePosition.minus(grabbed.position)
+        grabOffset = hit.scenePosition.minus(grabbed.scenePosition)
         grabScreen = view.mapFrom3DScene(hit.scenePosition)
     }
 
     onPositionChanged: mouse => {
-        // treats position as scene space, so models must be direct children of the scene.
-        grabbed.position = view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, grabScreen.z)).minus(grabOffset)
+        grabbed.position = (grabbed.parent as Node).mapPositionFromScene(view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, grabScreen.z)).minus(grabOffset))
     }
 
     onReleased: grabbed = null

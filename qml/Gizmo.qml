@@ -25,7 +25,7 @@ Item {
     property int active: -1
     readonly property int highlighted: active >= 0 ? active : hovered
 
-    property vector3d dragStart         // target position at press, for arrows
+    property vector3d dragStart         // target scene position at press, for arrows
     property real dragStartS            // cursor position along the axis at press, for arrows
     property quaternion rotationStart   // target rotation at press, for rings
     property point dragCursor           // cursor at the last move, for rings
@@ -145,7 +145,7 @@ Item {
             }
             const axis = handle % root.axes.length
             if (handle < root.axes.length) {
-                root.dragStart = root.target.position
+                root.dragStart = root.target.scenePosition
                 const s = root.axisParameter(axis, mouse.x, mouse.y)
                 if (isNaN(s)) {
                     mouse.accepted = false
@@ -171,7 +171,7 @@ Item {
             if (root.active < root.axes.length) {
                 const s = root.axisParameter(axis, mouse.x, mouse.y)
                 if (!isNaN(s)) {
-                    root.target.position = root.dragStart.plus(root.axes[axis].times(s - root.dragStartS))
+                    root.target.position = root.target.parent.mapPositionFromScene(root.dragStart.plus(root.axes[axis].times(s - root.dragStartS)))
                 }
                 return
             }
@@ -182,7 +182,8 @@ Item {
             }
             root.dragCursor = cursor
             root.dragAngle += step
-            root.target.rotation = Quaternion.fromAxisAndAngle(root.axes[axis], root.dragSign * root.dragAngle).times(root.rotationStart)
+            root.target.rotation = root.rotationStart
+            root.target.rotate(root.dragSign * root.dragAngle, root.axes[axis], Node.SceneSpace)
         }
 
         onExited: root.hovered = -1
