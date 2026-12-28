@@ -201,7 +201,8 @@ Item {
             required property int index
 
             anchors.fill: parent
-            points: root.rings[index]
+            // These can update before the Repeater removes the delegate when the gizmo hides.
+            points: root.rings[index] ?? []
             color: root.colors[index]
             highlighted: root.axes.length + index === root.highlighted
         }
@@ -214,8 +215,9 @@ Item {
             required property int index
 
             anchors.fill: parent
-            from: Qt.point(root.points[0].x, root.points[0].y)
-            to: Qt.point(root.points[index + 1].x, root.points[index + 1].y)
+            // These can update before the Repeater removes the delegate when the gizmo hides.
+            from: root.points.length > 0 ? Qt.point(root.points[0].x, root.points[0].y) : Qt.point(0, 0)
+            to: root.points.length > 0 ? Qt.point(root.points[index + 1].x, root.points[index + 1].y) : Qt.point(0, 0)
             color: root.colors[index]
             highlighted: index === root.highlighted
         }
