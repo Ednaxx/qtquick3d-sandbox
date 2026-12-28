@@ -19,13 +19,18 @@ Item {
     readonly property list<vector3d> axes: [Qt.vector3d(1, 0, 0), Qt.vector3d(0, 1, 0), Qt.vector3d(0, 0, 1)]
     readonly property list<color> colors: ["#e04848", "#48c048", "#4878e0"]
 
-    // Index into axes of the arrow under the cursor, and of the one being dragged; -1 for none.
+    // The handle under the cursor, and the one being dragged: 0 to 2 are the arrows and 3 to 5 the rings,
+    // each in the order of axes; -1 for none.
     property int hovered: -1
-    property int dragAxis: -1
-    readonly property int highlighted: dragAxis >= 0 ? dragAxis : hovered
+    property int active: -1
+    readonly property int highlighted: active >= 0 ? active : hovered
 
-    property vector3d dragStart   // target position at press
-    property real dragStartS      // cursor position along the axis at press
+    property vector3d dragStart         // target position at press, for arrows
+    property real dragStartS            // cursor position along the axis at press, for arrows
+    property quaternion rotationStart   // target rotation at press, for rings
+    property point dragCursor           // cursor at the last move, for rings
+    property real dragAngle             // degrees swept on screen since the press, for rings
+    property real dragSign              // 1 or -1: which way the target turns for a clockwise sweep, for rings
 
     readonly property var points: {
         // mapFrom3DScene() has no change signal, so read what the projection depends on.
@@ -83,15 +88,21 @@ Item {
         }))
     }
 
-    // Index of the arrow within 8 px of (x, y), or -1.
-    function axisAt(x: real, y: real): int {
+    // The handle closest to (x, y) within 8 px, or -1.
+    function handleAt(x: real, y: real): int {
+        if (points.length === 0) {
+            return -1
+        }
+        const cursor = Qt.point(x, y)
+        const centre = Qt.point(points[0].x, points[0].y)
+        const distances = axes.map((axis, i) => GizmoMath.distanceToSegment(cursor, centre, Qt.point(points[i + 1].x, points[i + 1].y)))
+            .concat(rings.map(ring => GizmoMath.distanceToPolyline(cursor, ring)))
         let best = -1
         let bestDistance = 8
-        for (let i = 0; i < axes.length && points.length > 0; ++i) {
-            const distance = GizmoMath.distanceToSegment(Qt.point(x, y), Qt.point(points[0].x, points[0].y), Qt.point(points[i + 1].x, points[i + 1].y))
-            if (distance < bestDistance) {
+        for (let i = 0; i < distances.length; ++i) {
+            if (distances[i] < bestDistance) {
                 best = i
-                bestDistance = distance
+                bestDistance = distances[i]
             }
         }
         return best
@@ -127,38 +138,59 @@ Item {
         preventStealing: true
 
         onPressed: mouse => {
-            const axis = mouse.modifiers === Qt.NoModifier ? root.axisAt(mouse.x, mouse.y) : -1
-            if (axis < 0) {
+            const handle = mouse.modifiers === Qt.NoModifier ? root.handleAt(mouse.x, mouse.y) : -1
+            if (handle < 0) {
                 mouse.accepted = false
                 return
             }
-            root.dragStart = root.target.position
-            const s = root.axisParameter(axis, mouse.x, mouse.y)
-            if (isNaN(s)) {
-                mouse.accepted = false
-                return
+            const axis = handle % root.axes.length
+            if (handle < root.axes.length) {
+                root.dragStart = root.target.position
+                const s = root.axisParameter(axis, mouse.x, mouse.y)
+                if (isNaN(s)) {
+                    mouse.accepted = false
+                    return
+                }
+                root.dragStartS = s
+            } else {
+                root.rotationStart = root.target.rotation
+                root.dragCursor = Qt.point(mouse.x, mouse.y)
+                root.dragAngle = 0
+                const eye = root.view.camera.scenePosition.minus(root.target.scenePosition)
+                root.dragSign = root.axes[axis].dotProduct(eye) > 0 ? -1 : 1
             }
-            root.dragStartS = s
-            root.dragAxis = axis
+            root.active = handle
         }
 
         onPositionChanged: mouse => {
-            if (root.dragAxis < 0) {
-                root.hovered = root.axisAt(mouse.x, mouse.y)
+            if (root.active < 0) {
+                root.hovered = root.handleAt(mouse.x, mouse.y)
                 return
             }
-            const s = root.axisParameter(root.dragAxis, mouse.x, mouse.y)
-            if (!isNaN(s)) {
-                root.target.position = root.dragStart.plus(root.axes[root.dragAxis].times(s - root.dragStartS))
+            const axis = root.active % root.axes.length
+            if (root.active < root.axes.length) {
+                const s = root.axisParameter(axis, mouse.x, mouse.y)
+                if (!isNaN(s)) {
+                    root.target.position = root.dragStart.plus(root.axes[axis].times(s - root.dragStartS))
+                }
+                return
             }
+            const cursor = Qt.point(mouse.x, mouse.y)
+            const step = GizmoMath.sweepAngle(Qt.point(root.points[0].x, root.points[0].y), root.dragCursor, cursor)
+            if (isNaN(step)) {
+                return
+            }
+            root.dragCursor = cursor
+            root.dragAngle += step
+            root.target.rotation = Quaternion.fromAxisAndAngle(root.axes[axis], root.dragSign * root.dragAngle).times(root.rotationStart)
         }
 
         onExited: root.hovered = -1
         onReleased: mouse => {
-            root.dragAxis = -1
-            root.hovered = root.axisAt(mouse.x, mouse.y)
+            root.active = -1
+            root.hovered = root.handleAt(mouse.x, mouse.y)
         }
-        onCanceled: root.dragAxis = -1
+        onCanceled: root.active = -1
     }
 
     Repeater {
@@ -170,6 +202,7 @@ Item {
             anchors.fill: parent
             points: root.rings[index]
             color: root.colors[index]
+            highlighted: root.axes.length + index === root.highlighted
         }
     }
 

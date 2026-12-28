@@ -38,6 +38,15 @@ qreal GizmoMath::distanceToSegment(const QPointF &point, const QPointF &from, co
     return qSqrt(QPointF::dotProduct(gap, gap));
 }
 
+qreal GizmoMath::distanceToPolyline(const QPointF &point, const QList<QPointF> &points) const
+{
+    qreal best = std::numeric_limits<qreal>::infinity();
+    for (qsizetype i = 1; i < points.size(); ++i) {
+        best = std::min(best, distanceToSegment(point, points[i - 1], points[i]));
+    }
+    return best;
+}
+
 QPointF GizmoMath::projectOntoLine(const QPointF &point, const QPointF &from, const QPointF &to) const
 {
     const QPointF line = to - from;
@@ -47,4 +56,14 @@ QPointF GizmoMath::projectOntoLine(const QPointF &point, const QPointF &from, co
         return {nan, nan};
     }
     return from + line * (QPointF::dotProduct(point - from, line) / lengthSquared);
+}
+
+qreal GizmoMath::sweepAngle(const QPointF &centre, const QPointF &from, const QPointF &to) const
+{
+    const QPointF a = from - centre;
+    const QPointF b = to - centre;
+    if (QPointF::dotProduct(a, a) < 1 || QPointF::dotProduct(b, b) < 1) {
+        return std::numeric_limits<qreal>::quiet_NaN();
+    }
+    return qRadiansToDegrees(std::atan2(a.x() * b.y() - a.y() * b.x(), QPointF::dotProduct(a, b)));
 }

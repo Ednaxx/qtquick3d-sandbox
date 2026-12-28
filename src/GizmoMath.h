@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QPointF>
 #include <QVector3D>
@@ -23,7 +24,15 @@ public:
     // Distance from point to the segment between from and to.
     Q_INVOKABLE qreal distanceToSegment(const QPointF &point, const QPointF &from, const QPointF &to) const;
 
+    // Distance from point to the line through points, in order. Infinity when there are fewer than two points.
+    Q_INVOKABLE qreal distanceToPolyline(const QPointF &point, const QList<QPointF> &points) const;
+
     // The point on the infinite line through from and to that is closest to point.
     // NaN coordinates when from and to are less than 1 apart, as the line's direction is then unreliable.
     Q_INVOKABLE QPointF projectOntoLine(const QPointF &point, const QPointF &from, const QPointF &to) const;
+
+    // Signed angle in degrees, between -180 and 180, that turns the direction from centre to from onto the direction
+    // from centre to to. Positive is clockwise on screen, where y points down.
+    // NaN when from or to is less than 1 from centre, as the direction is then unreliable.
+    Q_INVOKABLE qreal sweepAngle(const QPointF &centre, const QPointF &from, const QPointF &to) const;
 };
