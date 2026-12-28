@@ -6,7 +6,7 @@
 #include <QVector3D>
 #include <QtQml/qqmlregistration.h>
 
-// Vector maths for Gizmo.qml
+// Vector maths for Gizmo.qml and ObjectInput.qml
 class GizmoMath : public QObject
 {
     Q_OBJECT
@@ -20,6 +20,11 @@ public:
     // NaN when the ray and the axis are parallel, or when they come closest behind the ray's origin.
     Q_INVOKABLE qreal closestOnAxis(const QVector3D &rayOrigin, const QVector3D &rayDirection,
                                     const QVector3D &axisOrigin, const QVector3D &axisDirection) const;
+
+    // Where the ray meets the plane through planePoint with normal planeNormal.
+    // NaN coordinates when the ray is parallel to the plane, or meets it behind the ray's origin.
+    Q_INVOKABLE QVector3D intersectPlane(const QVector3D &rayOrigin, const QVector3D &rayDirection,
+                                         const QVector3D &planePoint, const QVector3D &planeNormal) const;
 
     // Distance from point to the segment between from and to.
     Q_INVOKABLE qreal distanceToSegment(const QPointF &point, const QPointF &from, const QPointF &to) const;

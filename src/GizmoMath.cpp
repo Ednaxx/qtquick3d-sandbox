@@ -28,6 +28,23 @@ qreal GizmoMath::closestOnAxis(const QVector3D &rayOrigin, const QVector3D &rayD
     return (b * e - c * d) / denominator;
 }
 
+QVector3D GizmoMath::intersectPlane(const QVector3D &rayOrigin, const QVector3D &rayDirection,
+                                    const QVector3D &planePoint, const QVector3D &planeNormal) const
+{
+    const qreal along = QVector3D::dotProduct(rayDirection, planeNormal);
+    if (qAbs(along) <= 1e-9 * rayDirection.length() * planeNormal.length()) {
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        return {nan, nan, nan};
+    }
+    // Position along the ray. Behind its origin means behind the camera.
+    const qreal t = QVector3D::dotProduct(planePoint - rayOrigin, planeNormal) / along;
+    if (t <= 0) {
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        return {nan, nan, nan};
+    }
+    return rayOrigin + rayDirection * t;
+}
+
 qreal GizmoMath::distanceToSegment(const QPointF &point, const QPointF &from, const QPointF &to) const
 {
     const QPointF line = to - from;

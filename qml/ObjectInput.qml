@@ -12,7 +12,7 @@ MouseArea {
     property Model grabbed: null
     property vector3d grabStart    // the model's position at press, to put it back on cancel
     property vector3d grabOffset   // grabbed point minus the model's scene position
-    property vector3d grabScreen   // grabbed point in view coordinates. z is its distance from the camera
+    property vector3d grabPoint    // grabbed point in the scene at press
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     preventStealing: true
@@ -54,7 +54,7 @@ MouseArea {
         grabbed = hit.objectHit
         grabStart = grabbed.position
         grabOffset = hit.scenePosition.minus(grabbed.scenePosition)
-        grabScreen = view.mapFrom3DScene(hit.scenePosition)
+        grabPoint = hit.scenePosition
         // So that Esc reaches Keys above during the drag.
         forceActiveFocus()
     }
@@ -64,7 +64,15 @@ MouseArea {
         if (!grabbed) {
             return
         }
-        grabbed.position = (grabbed.parent as Node).mapPositionFromScene(view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, grabScreen.z)).minus(grabOffset))
+        // As in Blender, the grabbed point moves in the plane through it that faces the camera, so its depth stays the same.
+        // mapTo3DScene's z is the distance from the camera, so these two points give the ray under the cursor.
+        const near = view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, 0))
+        const far = view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, 1))
+        const point = GizmoMath.intersectPlane(near, far.minus(near), grabPoint, view.camera.forward)
+        if (isNaN(point.x)) {
+            return
+        }
+        grabbed.position = (grabbed.parent as Node).mapPositionFromScene(point.minus(grabOffset))
     }
 
     onReleased: grabbed = null

@@ -20,7 +20,7 @@ Throwaway Qt Quick 3D sandbox.
 | Right-drag, or Shift+left-drag | Pan the camera |
 | Ctrl+left-drag (Cmd or Ctrl on macOS), mouse wheel, trackpad pinch | Zoom the camera |
 | Two-finger trackpad drag | Orbit the camera |
-| Left-drag on a cube | Move it, keeping its distance from the camera |
+| Left-drag on a cube | Move it parallel to the screen, keeping its depth |
 | Click a cube, or empty space | Select it and show the gizmo, or deselect |
 | Left-drag a gizmo arrow | Move the selected cube along that axis |
 | Left-drag a gizmo ring | Rotate the selected cube around that axis |
