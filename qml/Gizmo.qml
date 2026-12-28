@@ -4,8 +4,9 @@ import QtQuick
 import QtQuick3D
 import QtQuick.Shapes
 
-// Three arrows along the scene axes, drawn over the view at the target's position.
+// Three arrows along the scene axes and a rotation ring around each.
 // Dragging an arrow with a plain left press moves the target along that axis.
+// Dragging the ring rotates the target around that axis.
 Item {
     id: root
 
@@ -47,6 +48,41 @@ Item {
         return scene.map(point => view.mapFrom3DScene(point))
     }
 
+    readonly property var rings: {
+        if (points.length === 0) {
+            return []
+        }
+        const origin = target.scenePosition
+        const radius = 0.8 * view.mapFrom3DScene(origin).z * size
+        const camera = view.camera
+        const eye = camera.scenePosition.minus(origin).normalized()
+        const segments = 48
+        const scene = axes.map((axis, i) => {
+            // Two directions spanning the ring's plane.
+            const u = axes[(i + 1) % 3]
+            const v = axes[(i + 2) % 3]
+            const a = eye.dotProduct(u)
+            const b = eye.dotProduct(v)
+            // The front half is centred on the camera's direction within the plane. It widens to the full ring
+            // as the ring turns to face the camera, where no part of it is behind the centre.
+            const middle = Math.atan2(b, a)
+            const half = Math.acos(Math.max(-1, -0.05 / Math.hypot(a, b)))
+            const ring = []
+            for (let k = 0; k <= segments; ++k) {
+                const angle = middle - half + 2 * half * k / segments
+                ring.push(origin.plus(u.times(radius * Math.cos(angle))).plus(v.times(radius * Math.sin(angle))))
+            }
+            return ring
+        })
+        if (scene.some(ring => ring.some(point => point.minus(camera.scenePosition).dotProduct(camera.forward) <= 0))) {
+            return []
+        }
+        return scene.map(ring => ring.map(point => {
+            const p = view.mapFrom3DScene(point)
+            return Qt.point(p.x, p.y)
+        }))
+    }
+
     // Index of the arrow within 8 px of (x, y), or -1.
     function axisAt(x: real, y: real): int {
         let best = -1
@@ -61,8 +97,8 @@ Item {
         return best
     }
 
-    // Cursor position along the axis through dragStart, in scene units. NaN if the axis points at the camera,
-    // or if that position is behind the camera or more than 20 times farther away than dragStart.
+    // Cursor position along the axis through dragStart, in scene units. Returns NaN if the axis points at the camera,
+    // or if that position is behind the camera, or more than 20 times farther away than dragStart.
     // The cursor is first moved onto the axis on screen, so dragging sideways does not move the target.
     function axisParameter(axis: int, x: real, y: real): real {
         // The axis on screen, through the start position and the arrow tip.
@@ -126,48 +162,28 @@ Item {
     }
 
     Repeater {
-        model: root.points.length > 0 ? root.axes.length : 0
+        model: root.rings.length
 
-        Shape {
-            id: arrow
-
+        GizmoRing {
             required property int index
 
-            readonly property point from: Qt.point(root.points[0].x, root.points[0].y)
-            readonly property point to: Qt.point(root.points[index + 1].x, root.points[index + 1].y)
+            anchors.fill: parent
+            points: root.rings[index]
+            color: root.colors[index]
+        }
+    }
 
-            // Arrow head: a triangle at the tip, pointing along the arrow on screen.
-            readonly property real length: Math.hypot(to.x - from.x, to.y - from.y)
-            readonly property point along: length > 0 ? Qt.point((to.x - from.x) / length, (to.y - from.y) / length) : Qt.point(0, 0)
-            // Shorter heads on short arrows, so the head never reaches past the centre.
-            readonly property real head: Math.min(9, length)
-            readonly property point back: Qt.point(to.x - along.x * head, to.y - along.y * head)
-            readonly property color color: index === root.highlighted ? Qt.lighter(root.colors[index], 1.3) : root.colors[index]
+    Repeater {
+        model: root.points.length > 0 ? root.axes.length : 0
+
+        GizmoArrow {
+            required property int index
 
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                strokeColor: arrow.color
-                strokeWidth: 3
-                fillColor: "transparent"
-                startX: arrow.from.x
-                startY: arrow.from.y
-                PathLine { x: arrow.back.x; y: arrow.back.y }
-            }
-
-            ShapePath {
-                strokeColor: "transparent"
-                fillColor: arrow.color
-                PathPolyline {
-                    path: [
-                        arrow.to,
-                        Qt.point(arrow.back.x - arrow.along.y * arrow.head / 2, arrow.back.y + arrow.along.x * arrow.head / 2),
-                        Qt.point(arrow.back.x + arrow.along.y * arrow.head / 2, arrow.back.y - arrow.along.x * arrow.head / 2),
-                        arrow.to
-                    ]
-                }
-            }
+            from: Qt.point(root.points[0].x, root.points[0].y)
+            to: Qt.point(root.points[index + 1].x, root.points[index + 1].y)
+            color: root.colors[index]
+            highlighted: index === root.highlighted
         }
     }
 }
