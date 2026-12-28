@@ -131,13 +131,37 @@ Item {
         return s
     }
 
+    // Puts the target back as it was at the press and ends the drag.
+    function cancel() {
+        if (active < 0) {
+            return
+        }
+        if (active < axes.length) {
+            target.position = target.parent.mapPositionFromScene(dragStart)
+        } else {
+            target.rotation = rotationStart
+        }
+        active = -1
+    }
+
     MouseArea {
+        id: mouseArea
         anchors.fill: parent
         enabled: root.target !== null
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         hoverEnabled: true
         preventStealing: true
 
         onPressed: mouse => {
+            // Outside a drag, a right-click is for the camera.
+            if (mouse.button === Qt.RightButton) {
+                if (root.active >= 0) {
+                    root.cancel()
+                } else {
+                    mouse.accepted = false
+                }
+                return
+            }
             const handle = mouse.modifiers === Qt.NoModifier ? root.handleAt(mouse.x, mouse.y) : -1
             if (handle < 0) {
                 mouse.accepted = false
@@ -160,6 +184,17 @@ Item {
                 root.dragSign = root.axes[axis].dotProduct(eye) > 0 ? -1 : 1
             }
             root.active = handle
+            // So that Esc reaches Keys below during the drag.
+            mouseArea.forceActiveFocus()
+        }
+
+        // As in Blender, Esc or a right-click cancels a drag.
+        Keys.onEscapePressed: event => {
+            if (root.active >= 0) {
+                root.cancel()
+            } else {
+                event.accepted = false
+            }
         }
 
         onPositionChanged: mouse => {
@@ -191,7 +226,8 @@ Item {
             root.active = -1
             root.hovered = root.handleAt(mouse.x, mouse.y)
         }
-        onCanceled: root.active = -1
+        // Qt cancels the grab when something else takes the mouse, which can also come just before a right-click.
+        onCanceled: root.cancel()
     }
 
     Repeater {
