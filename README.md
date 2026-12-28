@@ -23,3 +23,4 @@ Throwaway Qt Quick 3D sandbox.
 | Left-drag on a cube | Move it, keeping its distance from the camera |
 | Click a cube, or empty space | Select it and show the gizmo, or deselect |
 | Left-drag a gizmo arrow | Move the selected cube along that axis |
+| Left-drag a gizmo ring | Rotate the selected cube around that axis |
