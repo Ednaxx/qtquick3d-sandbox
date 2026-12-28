@@ -88,6 +88,14 @@ Item {
         }))
     }
 
+    // The handles can move under a still cursor, when the camera or the target changes. rings updates after points,
+    // so this sees both up to date.
+    onRingsChanged: {
+        if (active < 0) {
+            hovered = mouseArea.containsMouse ? handleAt(mouseArea.mouseX, mouseArea.mouseY) : -1
+        }
+    }
+
     // The handle closest to (x, y) within 8 px, or -1.
     function handleAt(x: real, y: real): int {
         if (points.length === 0) {
