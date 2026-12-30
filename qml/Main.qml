@@ -31,6 +31,11 @@ ApplicationWindow {
         return decodeURIComponent(url.toString().split("/").pop())
     }
 
+    function canOpen(url) {
+        const extension = fileName(url).split(".").pop().toLowerCase()
+        return url.toString().startsWith("file:") && formats.supportedExtensions.includes(extension)
+    }
+
     ListModel {
         id: assets
     }
@@ -131,5 +136,23 @@ ApplicationWindow {
         anchors.fill: view
         view: view
         target: objectInput.selected
+    }
+
+    DropArea {
+        anchors.fill: parent
+
+        onEntered: drag => {
+            drag.accepted = drag.hasUrls && drag.urls.some(url => window.canOpen(url))
+        }
+        onDropped: drop => {
+            for (const url of drop.urls) {
+                if (window.canOpen(url)) {
+                    assets.append({ url: url.toString() })
+                } else {
+                    errorDialog.report(window.fileName(url), qsTr("This file type can't be opened."))
+                }
+            }
+            drop.acceptProposedAction()
+        }
     }
 }
