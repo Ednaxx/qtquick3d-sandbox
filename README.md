@@ -22,6 +22,7 @@ Throwaway Qt Quick 3D sandbox.
 | Two-finger trackpad drag | Orbit the camera |
 | File › Open… (Cmd+O on macOS, Ctrl+O elsewhere) | Add glTF (`.gltf`, `.glb`) or OBJ model files to the scene and select the last one |
 | Drop model files on the window | Same as File › Open… |
+| View › Show Grid | Show or hide the floor grid |
 | Left-drag on a model | Move its file parallel to the screen, keeping its depth |
 | Click a model/empty space | Select its file and show the gizmo/deselect |
 | Left-drag a gizmo arrow | Move the selected model along that axis |

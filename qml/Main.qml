@@ -25,6 +25,17 @@ ApplicationWindow {
                 onTriggered: openDialog.open()
             }
         }
+
+        Menu {
+            title: qsTr("&View")
+
+            Action {
+                id: showGrid
+                text: qsTr("Show &Grid")
+                checkable: true
+                checked: true
+            }
+        }
     }
 
     function fileName(url) {
@@ -79,10 +90,15 @@ ApplicationWindow {
         anchors.fill: parent
         camera: camera
 
-        environment {
+        environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Transparent
             lightProbe: Texture {
                 textureData: ProceduralSkyTextureData {}
+            }
+
+            InfiniteGrid {
+                gridInterval: 1
+                visible: showGrid.checked
             }
         }
 
