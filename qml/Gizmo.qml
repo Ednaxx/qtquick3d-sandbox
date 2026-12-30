@@ -11,7 +11,7 @@ Item {
     id: root
 
     required property View3D view
-    property Model target: null
+    property Node target: null
 
     // Arrow length as a fraction of the distance to the camera, so the arrows keep their size on screen.
     property real size: 0.15

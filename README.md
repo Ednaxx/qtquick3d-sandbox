@@ -20,9 +20,9 @@ Throwaway Qt Quick 3D sandbox.
 | Right-drag, or Shift+left-drag | Pan the camera |
 | Ctrl+left-drag (Cmd or Ctrl on macOS), mouse wheel, trackpad pinch | Zoom the camera |
 | Two-finger trackpad drag | Orbit the camera |
-| File › Open… (Cmd+O on macOS, Ctrl+O elsewhere) | Add glTF (`.gltf`, `.glb`) or OBJ model files to the scene |
-| Left-drag on a model | Move it parallel to the screen, keeping its depth |
-| Click a model/empty space | Select it and show the gizmo/deselect |
+| File › Open… (Cmd+O on macOS, Ctrl+O elsewhere) | Add glTF (`.gltf`, `.glb`) or OBJ model files to the scene and select the last one |
+| Left-drag on a model | Move its file parallel to the screen, keeping its depth |
+| Click a model/empty space | Select its file and show the gizmo/deselect |
 | Left-drag a gizmo arrow | Move the selected model along that axis |
 | Left-drag a gizmo ring | Rotate the selected model around that axis |
 | Esc or right-click while dragging | Cancel the drag and put the model back |

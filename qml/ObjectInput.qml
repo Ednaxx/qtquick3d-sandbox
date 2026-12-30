@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick3D
+import QtQuick3D.AssetUtils
 
 // Moves the model under the cursor with a plain left click + drag. Presses that miss the model,
 // or that hold a modifier key, should fall through to the camera controls underneath.
@@ -8,14 +9,24 @@ MouseArea {
 
     required property View3D view
 
-    property Model selected: null // The last model pressed on. Stays set after release; a click on empty space clears it.
-    property Model grabbed: null
+    property Node selected: null // The last file pressed on. Stays set after release; a click on empty space clears it.
+    property Node grabbed: null
     property vector3d grabStart    // the model's position at press, to put it back on cancel
     property vector3d grabOffset   // grabbed point minus the model's scene position
     property vector3d grabPoint    // grabbed point in the scene at press
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     preventStealing: true
+
+    function selectable(model) {
+        for (let node = model; node; node = node.parent) {
+            const file = node as RuntimeLoader
+            if (file) {
+                return file
+            }
+        }
+        return model
+    }
 
     // Puts the model back where it was at the press and ends the drag.
     function cancel() {
@@ -50,8 +61,8 @@ MouseArea {
             mouse.accepted = false
             return
         }
-        selected = hit.objectHit
-        grabbed = hit.objectHit
+        selected = selectable(hit.objectHit)
+        grabbed = selected
         grabStart = grabbed.position
         grabOffset = hit.scenePosition.minus(grabbed.scenePosition)
         grabPoint = hit.scenePosition
@@ -85,6 +96,6 @@ MouseArea {
         acceptedModifiers: Qt.NoModifier
         // Otherwise a click held longer than 0.8 s counts as a long press and never taps.
         longPressThreshold: 0
-        onTapped: eventPoint => root.selected = root.view.pick(eventPoint.position.x, eventPoint.position.y).objectHit
+        onTapped: eventPoint => root.selected = root.selectable(root.view.pick(eventPoint.position.x, eventPoint.position.y).objectHit)
     }
 }

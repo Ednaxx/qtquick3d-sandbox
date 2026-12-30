@@ -104,7 +104,9 @@ ApplicationWindow {
                 required property int index
 
                 onStatusChanged: {
-                    if (asset.status === RuntimeLoader.Error) {
+                    if (asset.status === RuntimeLoader.Success) {
+                        objectInput.selected = asset
+                    } else if (asset.status === RuntimeLoader.Error) {
                         errorDialog.report(window.fileName(asset.url), asset.errorString)
                         // The Repeater3D may still be creating this delegate, so remove it once that is done.
                         Qt.callLater(() => assets.remove(asset.index))
