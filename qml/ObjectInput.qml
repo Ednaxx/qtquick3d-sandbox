@@ -26,7 +26,7 @@ MouseArea {
         grabbed = null
     }
 
-    // As in Blender, Esc or a right-click cancels a drag.
+    // Esc or a right-click cancels a drag.
     Keys.onEscapePressed: event => {
         if (grabbed) {
             cancel()
@@ -64,7 +64,7 @@ MouseArea {
         if (!grabbed) {
             return
         }
-        // As in Blender, the grabbed point moves in the plane through it that faces the camera, so its depth stays the same.
+        // The grabbed point moves in the plane through it that faces the camera, so its depth stays the same.
         // mapTo3DScene's z is the distance from the camera, so these two points give the ray under the cursor.
         const near = view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, 0))
         const far = view.mapTo3DScene(Qt.vector3d(mouse.x, mouse.y, 1))

@@ -196,7 +196,7 @@ Item {
             mouseArea.forceActiveFocus()
         }
 
-        // As in Blender, Esc or a right-click cancels a drag.
+        // Esc or a right-click cancels a drag.
         Keys.onEscapePressed: event => {
             if (root.active >= 0) {
                 root.cancel()
