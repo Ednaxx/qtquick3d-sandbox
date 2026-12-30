@@ -7,8 +7,8 @@
 namespace {
 constexpr qreal DegreesPerPixel = 0.3;
 constexpr qreal MaxPitch = 90;
-constexpr qreal MinDistance = 1;
-constexpr qreal MaxDistance = 100000;
+constexpr qreal MinDistance = 0.01;
+constexpr qreal MaxDistance = 1000;
 }
 
 QVector3D OrbitState::position() const

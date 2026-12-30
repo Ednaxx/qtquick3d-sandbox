@@ -41,7 +41,7 @@ private:
     QVector3D m_target;
     qreal m_yaw = 0;
     qreal m_pitch = -25;
-    qreal m_distance = 400;
+    qreal m_distance = 4;
 
     qreal m_viewHeight = 0;
     qreal m_fieldOfView = 60; // vertical, in degrees

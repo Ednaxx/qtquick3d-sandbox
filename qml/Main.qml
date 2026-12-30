@@ -1,12 +1,73 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick3D
+import QtQuick3D.AssetUtils
 import QtQuick3D.Helpers
 
-Window {
+ApplicationWindow {
+    id: window
+
     width: 800
     height: 600
     visible: true
     title: "scene3d sandbox"
+
+    menuBar: MenuBar {
+        Menu {
+            title: qsTr("&File")
+
+            Action {
+                text: qsTr("&Open…")
+                shortcut: StandardKey.Open
+                onTriggered: openDialog.open()
+            }
+        }
+    }
+
+    function fileName(url) {
+        return decodeURIComponent(url.toString().split("/").pop())
+    }
+
+    ListModel {
+        id: assets
+    }
+
+    FileDialog {
+        id: openDialog
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("3D models (%1)").arg(formats.supportedExtensions.map(extension => "*." + extension).join(" "))]
+        onAccepted: {
+            for (const url of selectedFiles) {
+                assets.append({ url: url.toString() })
+            }
+        }
+    }
+
+    MessageDialog {
+        id: errorDialog
+
+        property list<string> files
+        property list<string> errors
+
+        function report(file, error) {
+            files = files.concat([file])
+            errors = errors.concat([error])
+            open()
+        }
+
+        text: files.length === 1 ? qsTr("Couldn't open \"%1\"").arg(files[0]) : qsTr("Couldn't open %1 files").arg(files.length)
+        informativeText: files.length === 1 ? errors[0] : files.map((file, i) => file + ": " + errors[i]).join("\n")
+        buttons: MessageDialog.Ok
+        onVisibleChanged: {
+            if (!visible) {
+                files = []
+                errors = []
+            }
+        }
+    }
 
     View3D {
         id: view
@@ -29,23 +90,26 @@ Window {
             eulerRotation: Qt.vector3d(-30, -20, 0)
         }
 
-        Model {
-            id: model
-            source: "#Cube"
-            pickable: true
-            eulerRotation: Qt.vector3d(30, 45, 0)
-            materials: PrincipledMaterial {
-                baseColor: "#c8c8c8"
-            }
+        // Loads nothing; it only gives the file extensions that can be opened.
+        RuntimeLoader {
+            id: formats
         }
 
-        Model {
-            source: "#Cube"
-            pickable: true
-            position: Qt.vector3d(180, 0, -100)
-            eulerRotation: Qt.vector3d(0, 20, 0)
-            materials: PrincipledMaterial {
-                baseColor: "#8fa8c8"
+        Repeater3D {
+            model: assets
+
+            Asset {
+                id: asset
+
+                required property int index
+
+                onStatusChanged: {
+                    if (asset.status === RuntimeLoader.Error) {
+                        errorDialog.report(window.fileName(asset.url), asset.errorString)
+                        // The Repeater3D may still be creating this delegate, so remove it once that is done.
+                        Qt.callLater(() => assets.remove(asset.index))
+                    }
+                }
             }
         }
     }
