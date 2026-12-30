@@ -58,9 +58,9 @@ ApplicationWindow {
         property list<string> errors
 
         function report(file, error) {
-            files = files.concat([file])
             errors = errors.concat([error])
-            open()
+            files = files.concat([file])
+            Qt.callLater(open)
         }
 
         text: files.length === 1 ? qsTr("Couldn't open \"%1\"").arg(files[0]) : qsTr("Couldn't open %1 files").arg(files.length)
